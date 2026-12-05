@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bitácora del Trailero</title>
+  <meta name="description" content="Bitácora de mantenimiento para tu tractocamión. Funciona sin conexión.">
+  <meta name="theme-color" content="#F59E0B">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <img src="icons/icon-192.png" alt="" width="36" height="36">
+      <div>
+        <strong>Bitácora del Trailero</strong>
+        <small id="nombre-unidad">Mi unidad</small>
+      </div>
+    </div>
+    <span id="estado-conexion" class="insignia">En línea</span>
+  </header>
+
+  <main>
+    <!-- Pantalla 1: Inicio -->
+    <section id="inicio" class="pantalla" aria-labelledby="t-inicio">
+      <h1 id="t-inicio">Hola, operador</h1>
+      <p class="suave">Lleva el control de los servicios de tu camión, aunque estés en la carretera sin señal.</p>
+
+      <div class="tarjeta destacada">
+        <div class="fila">
+          <div>
+            <span class="etiqueta">Kilometraje actual</span>
+            <span class="numero" id="km-actual">0 km</span>
+          </div>
+          <button class="boton secundario" id="btn-editar-unidad" type="button">Editar unidad</button>
+        </div>
+      </div>
+
+      <div class="tarjeta" id="aviso-aceite"></div>
+
+      <div class="cuadricula">
+        <div class="tarjeta stat"><span class="etiqueta">Servicios</span><span class="numero" id="stat-servicios">0</span></div>
+        <div class="tarjeta stat"><span class="etiqueta">Gasto total</span><span class="numero" id="stat-gasto">$0</span></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Último servicio</h2>
+        <div id="ultimo-servicio" class="suave">Todavía no registras servicios.</div>
+      </div>
+
+      <a class="boton" href="#registrar">+ Registrar un servicio</a>
+    </section>
+
+    <!-- Pantalla 2: Registrar -->
+    <section id="registrar" class="pantalla" aria-labelledby="t-registrar" hidden>
+      <h1 id="t-registrar">Registrar servicio</h1>
+      <form id="form-servicio" class="tarjeta" novalidate>
+        <label>Tipo de servicio
+          <select name="tipo" required>
+            <option value="">Elige uno…</option>
+            <option>Cambio de aceite</option>
+            <option>Frenos</option>
+            <option>Llantas</option>
+            <option>Afinación</option>
+            <option>Suspensión</option>
+            <option>Sistema eléctrico</option>
+            <option>Otro</option>
+          </select>
+        </label>
+        <div class="dos-columnas">
+          <label>Fecha
+            <input type="date" name="fecha" required>
+          </label>
+          <label>Kilometraje
+            <input type="number" name="km" min="0" step="1" inputmode="numeric" placeholder="Ej. 452300" required>
+          </label>
+        </div>
+        <div class="dos-columnas">
+          <label>Costo (MXN)
+            <input type="number" name="costo" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+          </label>
+          <label>Taller
+            <input type="text" name="taller" maxlength="60" placeholder="Ej. Refaccionaria El Trailero">
+          </label>
+        </div>
+        <label>Notas
+          <textarea name="notas" rows="3" maxlength="300" placeholder="Refacciones cambiadas, observaciones…"></textarea>
+        </label>
+        <p class="error" id="error-form" role="alert"></p>
+        <button class="boton" type="submit">Guardar en la bitácora</button>
+      </form>
+    </section>
+
+    <!-- Pantalla 3: Historial -->
+    <section id="historial" class="pantalla" aria-labelledby="t-historial" hidden>
+      <h1 id="t-historial">Historial</h1>
+      <div class="filtros">
+        <input type="search" id="buscar" placeholder="Buscar por taller o notas…" aria-label="Buscar">
+        <select id="filtro-tipo" aria-label="Filtrar por tipo">
+          <option value="">Todos los tipos</option>
+          <option>Cambio de aceite</option>
+          <option>Frenos</option>
+          <option>Llantas</option>
+          <option>Afinación</option>
+          <option>Suspensión</option>
+          <option>Sistema eléctrico</option>
+          <option>Otro</option>
+        </select>
+      </div>
+      <ul id="lista-servicios" class="lista"></ul>
+    </section>
+
+    <!-- Pantalla 4: Acerca -->
+    <section id="acerca" class="pantalla" aria-labelledby="t-acerca" hidden>
+      <h1 id="t-acerca">Acerca de la app</h1>
+      <div class="tarjeta">
+        <p>Bitácora del Trailero es la versión web progresiva (PWA) de <strong>Bitácora Móvil</strong>, la plataforma para refaccionarias de camiones. Aquí el operador guarda el historial de mantenimiento de su unidad directamente en su teléfono.</p>
+        <ul class="viñetas">
+          <li>Se instala como una app desde el navegador.</li>
+          <li>Funciona sin conexión gracias a su <em>service worker</em>.</li>
+          <li>Tus datos se guardan solo en este dispositivo (<code>localStorage</code>).</li>
+        </ul>
+        <button class="boton" id="btn-instalar" type="button" hidden>Instalar en mi teléfono</button>
+        <p class="suave" id="texto-instalar">Si no ves el botón, usa el menú del navegador → «Agregar a la pantalla principal».</p>
+      </div>
+      <div class="tarjeta">
+        <h2>Datos</h2>
+        <p class="suave">Borra todos los servicios y la información de tu unidad.</p>
+        <button class="boton peligro" id="btn-borrar-todo" type="button">Borrar todos mis datos</button>
+      </div>
+      <p class="suave centrado">Ingeniería en Desarrollo y Gestión de Software · UTZAC</p>
+    </section>
+  </main>
+
+  <nav class="navegacion" aria-label="Secciones">
+    <a href="#inicio" data-pantalla="inicio"><span aria-hidden="true">🏠</span>Inicio</a>
+    <a href="#registrar" data-pantalla="registrar"><span aria-hidden="true">🔧</span>Registrar</a>
+    <a href="#historial" data-pantalla="historial"><span aria-hidden="true">📋</span>Historial</a>
+    <a href="#acerca" data-pantalla="acerca"><span aria-hidden="true">ℹ️</span>Acerca</a>
+  </nav>
+
+  <dialog id="dialogo-unidad">
+    <form method="dialog" id="form-unidad">
+      <h2>Mi unidad</h2>
+      <label>Nombre o placas
+        <input type="text" name="nombre" maxlength="40" placeholder="Ej. Kenworth T680 · ABC-123">
+      </label>
+      <label>Kilometraje actual
+        <input type="number" name="km" min="0" step="1" inputmode="numeric">
+      </label>
+      <label>Cambio de aceite cada (km)
+        <input type="number" name="intervalo" min="1000" step="500" inputmode="numeric">
+      </label>
+      <div class="fila">
+        <button class="boton secundario" value="cancelar" type="submit">Cancelar</button>
+        <button class="boton" value="guardar" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
